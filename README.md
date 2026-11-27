@@ -8,6 +8,7 @@
 
 | 시각화 | 바로가기 |
 |---|---|
+| 통합 인구와 이동 전망 대시보드 | [새 대시보드 열기](https://ycanns.github.io/POP_MOVE_2026_MAPS/dashboard-20261127/) |
 | 전국 순이동·인구구조 제약 비교 | [대시보드 열기](https://ycanns.github.io/POP_MOVE_2026_MAPS/) |
 | 시도 통제총량 기반 인구 배분 | [인구 배분 보기](https://ycanns.github.io/POP_MOVE_2026_MAPS/population/) |
 | GAT 순이동 연결 인구 비교 | [GAT 연결 비교 보기](https://ycanns.github.io/POP_MOVE_2026_MAPS/population-gat/) |
