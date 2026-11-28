@@ -15,8 +15,8 @@
   ];
   const modeNames=Object.fromEntries(MODES), metricNames=Object.fromEntries(METRICS);
   const baseText = mode => mode.startsWith('industry_')
-    ? '산업 시나리오: 2024년 대상 지역의 관련 업종 관측 종사자 수 1%를 매년 대상 지역 밖의 관측 종사자 분포에서 이전한다고 가정함. 업종별 결측이 많아 이전 규모는 불확실함. 사업체 XGBoost의 입력 변화 반응은 0이며 GAT 권역 이동 총량은 고정됨.'
-    : '인구이력 XGBoost 기준선 사용. 출생 가정은 공식 시도 총량에서 벗어날 수 있음.';
+    ? '• 대상 지역의 2024년 관련 업종 관측 종사자 수의 1%를 매년 유입하는 가정\n• 종사자 자료 결측에 따른 이전 규모의 불확실성\n• GAT 권역 간 이동량 고정'
+    : '• 인구이력 XGBoost 기준 전망\n• 출생 가정에 따른 시도 총량 변화 가능';
   function options(id, pairs, value){ const el=$(id);el.replaceChildren(...pairs.map(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;return o}));el.value=value }
   const years=Array.from({length:28},(_,i)=>[String(2025+i),`${2025+i}년`]);
   const SVG='http://www.w3.org/2000/svg';
@@ -57,8 +57,8 @@
       ctx.clearRect(0,0,c.width,c.height);ctx.drawImage(b,0,0);const y=ctx.getImageData(0,0,c.width,c.height).data;
       let total=0,different=0;
       for(let i=0;i<x.length;i+=4){if(x[i+3]||y[i+3]){total++;if(x[i]!==y[i]||x[i+1]!==y[i+1]||x[i+2]!==y[i+2]||x[i+3]!==y[i+3])different++}}
-      out.textContent=`공통 척도에서 좌우 색상이 다른 격자 ${different.toLocaleString('ko-KR')}개 / ${total.toLocaleString('ko-KR')}개임. 같은 색상이어도 실제 값은 다를 수 있음.`;
-    }catch(_){out.textContent='공통 색상 척도 사용. 같은 색상이어도 실제 값은 다를 수 있음.'}
+      out.textContent=`• 공통 척도에서 색상이 다른 격자: ${different.toLocaleString('ko-KR')}개 / ${total.toLocaleString('ko-KR')}개\n• 같은 색상이어도 실제 값의 차이 가능`;
+    }catch(_){out.textContent='• 공통 색상 척도 적용\n• 같은 색상이어도 실제 값의 차이 가능'}
   }
   initialize('national',2025,'birth_plus','population');
   initialize('cmp-a',2025,'birth_plus','baseline_population'); initialize('cmp-b',2025,'birth_plus','scenario_population'); options('cmp-b-metric',METRICS.filter(([v])=>v.startsWith('scenario_')),'scenario_population');

@@ -45,7 +45,7 @@
     const item=catalog.items.find(x=>x.kind===(c?'municipal':'province')&&x.code===(c||p));if(!item)return;
     const selected=boundaries.features.filter(f=>c?f.code===c:f.province===p);let id=++request;
     $('region-title').textContent=`${item.name} · ${y}년 · ${labels[g]} · ${measures[m]}`;setLegend($('region-legend'),m);
-    $('region-note').textContent=`선택한 ${item.name}에 겹치는 ${fmt(item.grids)}개 격자를 확대합니다. 경계에 걸친 격자는 다른 지역에 배분된 부분을 포함한 격자 전체값으로 표시하므로, 시군구별 배분 합계와 일치하지 않을 수 있습니다.`;
+    $('region-note').textContent=`• ${item.name}에 겹치는 ${fmt(item.grids)}개 격자 확대 / 경계 격자는 전체값 표시로 시군구별 배분 합계와 차이 가능`;
     try{
       const [img,mask]=await Promise.all([loadImage(uri(g,y,m)),loadImage(root+'masks/'+item.kind+'_'+item.code+'.png?v=boundaries-20261029')]);if(id!==request)return;
       let buffer=document.createElement('canvas');buffer.width=catalog.width;buffer.height=catalog.height;let ctx=buffer.getContext('2d');ctx.drawImage(img,0,0);ctx.globalCompositeOperation='destination-in';ctx.drawImage(mask,0,0);
