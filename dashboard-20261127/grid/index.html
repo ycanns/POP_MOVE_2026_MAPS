@@ -8,7 +8,7 @@
 #play .play-icon{box-sizing:border-box;width:10px;height:12px;display:inline-block;flex:none;background:currentColor;clip-path:polygon(0 0,100% 50%,0 100%)}
 #play[aria-pressed="true"] .play-icon{background:transparent;clip-path:none;border-inline:3px solid currentColor}
 @media(max-width:440px){#play{min-width:0;padding-inline:6px;font-size:13px}}
-@media(max-width:360px){#play{padding-inline:12px}}
+@media(max-width:360px){#play{padding-inline:12px}.playback-options{gap:8px}.playback-options label{font-size:14px;white-space:nowrap}}
 </style><link rel="stylesheet" href="origin-explorer.css"></head><body><main aria-label="2052 격자단위 인구이동 예측"><div class="notice"><ul><li>227개 권역의 유입과 유출을 격자 인구 비중으로 배분한 조건부 전망</li><li>격자 간 이동을 직접 예측한 결과나 공식 시군구 추계와 구분</li><li>연령집단별로 별도 추정한 이동 전망 결과임</li><li>표시 단위는 이동건 수이며 특정 시점의 거주인구와 구분</li></ul></div>
 <section><div class="filters"><label for="year">연도 <select id="year"></select></label><label for="group">연령집단 <select id="group"><option value="total">전체</option><option value="young">20~39세</option><option value="senior">65세 이상</option><option value="age20">20대</option><option value="age30">30대</option></select></label><button id="back">이전 연도</button><button id="next">다음 연도</button><div class="playback-options"><button type="button" id="play" aria-pressed="false"><span class="play-icon" aria-hidden="true"></span><span id="play-label">연도 재생</span></button>
 <label id="overview-sido-control"><input type="checkbox" id="overview-sido-boundary" aria-controls="overview-inflow-sido overview-outflow-sido overview-netflow-sido" checked> 시도 윤곽선 표시</label></div></div></section>
