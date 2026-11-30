@@ -32,7 +32,7 @@
 - `grid/origin-assets/flows/{group}/{year}.json`: `year`, `group`, `scope: top10`, `data`. `data`의 도착 권역 ID별 배열은 `[출발 권역 ID, 전체 유입 대비 비중(퍼센트)]` 쌍이다. 5개 집단과 2025~2052년을 제공한다. 표시 좌표는 권역의 참고 위치다.
 - 격자 지도와 참고 경계·마스크는 기존 공개 `cnn-gat/explore-assets/`의 자료를 이용한다. 같은 자료를 로컬에서 실행하는 사본은 `grid/explore-assets/`에 있다.
 - `national/index.html`: 공개 권역 경계 및 비교용 집계 시계열이 포함된 전국 비교 화면. 화면에서 파일 다운로드 링크와 성능 지표는 제공하지 않는다.
-- `policy/index.html`, `policy/national.js`, `policy/region-compare.js`, `policy/data.json`: 시나리오별 지도와 전국 합계를 표시한다. `data.json`은 `rows`와 `checks`를 담으며, `rows`의 핵심 항목은 `year`, `mode`, `code`, `name`, `baseline`, `scenario`, `pop_delta`, `net_delta`이다. `checks`에는 연도·가정별 총량 검산값이 포함된다. 새 화면에 사용하지 않는 세종 역배분 mode는 포함하지 않는다.
+- `policy/index.html`, `policy/national.js`, `policy/region-compare.js`, `policy/data.json`: 시나리오별 지도를 표시한다. 전국 합계는 두 지도 비교와 지역별 지도에서 제공한다. `data.json`은 `rows`와 `checks`를 담으며, `rows`의 핵심 항목은 `year`, `mode`, `code`, `name`, `baseline`, `scenario`, `pop_delta`, `net_delta`이다. `checks`에는 연도·가정별 총량 검산값이 포함된다. 새 화면에 사용하지 않는 세종 역배분 mode는 포함하지 않는다.
 - 정책 지도와 경계·마스크는 기존 공개 `policy-sensitivity/maps/`, `geo/`, 경계 JSON을 이용한다. 로컬 사본은 `policy/` 안에 있다.
 - `spec/index.html`: 화면에서 볼 수 있는 자료와 해석 명세. 상세 명세의 이 파일과 수치를 맞춘다.
 
