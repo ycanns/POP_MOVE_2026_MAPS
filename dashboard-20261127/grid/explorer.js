@@ -54,6 +54,7 @@
     });
     $('overview-sido-control').hidden = id === 'compare';
     $('net-sido-names-control').hidden = id !== 'net' && id !== 'region';
+    $('region-overlay-options').hidden = id !== 'region';
     for (const label of document.querySelectorAll('[data-compare-sido]')) {
       label.hidden = id !== 'compare';
     }
