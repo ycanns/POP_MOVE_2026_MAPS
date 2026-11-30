@@ -97,7 +97,7 @@
       const selected = boundaries.features.filter(f => city ? f.code === city : f.province === province);
       const title = `${item.name} · ${year}년 · ${modes[mode]} · ${metrics[metric]}`;
       el(side, 'title').textContent = title;
-      el(side, 'note').textContent = `• 확대 범위: ${item.name}에 겹치는 격자 ${fmt(item.grids)}개\n• 경계 격자는 다른 지역 부분을 포함한 전체값 표시\n• 군위군 지도 표시는 대구, 시도 총량 정산은 경북 기준`;
+      el(side, 'note').textContent = `• 확대 범위: ${item.name}에 겹치는 격자 ${fmt(item.grids)}개`;
       setLegends();
       const pendingCanvas = el(side, 'map');
       pendingCanvas.getContext('2d').clearRect(0, 0, pendingCanvas.width, pendingCanvas.height);
