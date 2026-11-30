@@ -16,7 +16,7 @@
   const modeNames=Object.fromEntries(MODES), metricNames=Object.fromEntries(METRICS);
   const baseText = mode => mode.startsWith('industry_')
     ? '• 대상 지역의 2024년 관련 업종 관측 종사자 수의 1%를 매년 유입하는 가정\n• 종사자 자료 결측에 따른 이전 규모의 불확실성\n• GAT 권역 간 이동량 고정'
-    : '• 인구이력 XGBoost 기준 전망\n• 출생 가정에 따른 시도 총량 변화 가능';
+    : '';
   function options(id, pairs, value){ const el=$(id);el.replaceChildren(...pairs.map(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;return o}));el.value=value }
   const years=Array.from({length:28},(_,i)=>[String(2025+i),`${2025+i}년`]);
   const SVG='http://www.w3.org/2000/svg';
@@ -84,7 +84,22 @@
   let timer=null;
   function moveYear(step){const el=$('national-year');el.value=String(Math.max(2025,Math.min(2052,Number(el.value)+step)));render('national')}
   $('national-prev').addEventListener('click',()=>moveYear(-1));$('national-next').addEventListener('click',()=>moveYear(1));
-  $('national-play').addEventListener('click',()=>{if(timer){clearInterval(timer);timer=null;$('national-play').textContent='순차 재생'}else{$('national-play').textContent='일시 정지';timer=setInterval(()=>{if($('national-year').value==='2052')$('national-year').value='2025';else $('national-year').value=String(Number($('national-year').value)+1);render('national')},1500)}});
+  const playButton = $('national-play');
+  playButton.addEventListener('click', () => {
+    if (timer === null) {
+      timer = setInterval(() => {
+        const year = $('national-year');
+        year.selectedIndex = (year.selectedIndex + 1) % year.options.length;
+        render('national');
+      }, 1500);
+    } else {
+      clearInterval(timer);
+      timer = null;
+    }
+    const playing = timer !== null;
+    playButton.setAttribute('aria-pressed', String(playing));
+    $('national-play-label').textContent = playing ? '일시정지' : '연도 재생';
+  });
   function synchronizeComparison(){
     $('cmp-a-mode').value=$('cmp-b-mode').value;$('cmp-a-year').value=$('cmp-b-year').value;
     $('cmp-a-metric').value=$('cmp-b-metric').value.replace('scenario_','baseline_');render('cmp-a');
