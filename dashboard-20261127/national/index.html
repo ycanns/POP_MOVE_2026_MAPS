@@ -9,7 +9,7 @@
 .play-icon{width:10px;height:12px;display:inline-block;flex:none;background:currentColor;clip-path:polygon(0 0,100% 50%,0 100%)}
 #play[aria-pressed="true"] .play-icon{background:transparent;clip-path:none;border-inline:3px solid currentColor}
 .national-interpretation{margin-top:18px;padding:14px 18px;border-left:3px solid #c99837;background:#fff9eb;color:#5e5032;font-size:14px}
-.controls .years{min-width:0}
+.controls .years{min-width:0;--historical:#176b70;--projected:#c45a1d}
 .forecast-options{display:grid;grid-template-columns:auto auto auto;align-items:end;gap:12px}
 .forecast-options label{min-width:0;gap:4px}
 .forecast-options select,.forecast-options button{height:38px}
@@ -34,12 +34,25 @@
 .population-key,.population-years{font-size:12px;color:#546778}
 .population-key{margin:1px 0 6px}
 .population-key small{margin-left:auto;font-size:inherit}
-.population-key span:before{content:"";display:inline-block;width:19px;margin-right:5px;vertical-align:middle;border-top:2px solid #266c70}
-.population-key .projected:before{border-top-style:dashed}
-#population-chart{display:block;margin:0 8px;width:calc(100% - 16px);height:64px;overflow:visible}
-.population-trace{fill:none;stroke:#266c70;stroke-width:2;vector-effect:non-scaling-stroke}
-#year{display:block;width:100%;margin:0;height:20px;accent-color:#176b70}
-.population-years{margin:0 3px}
+.population-key span:before{content:"";display:inline-block;width:19px;margin-right:5px;vertical-align:middle;border-top:2px solid var(--historical)}
+.population-key .projected:before{border-top:2px dashed var(--projected)}
+.population-timeline{margin-inline:8px;--active-color:var(--historical)}
+.population-timeline.is-projected{--active-color:var(--projected)}
+#population-chart{display:block;width:100%;height:64px;overflow:visible}
+.population-trace{fill:none;stroke:var(--historical);stroke-width:2;vector-effect:non-scaling-stroke}
+#population-projected{stroke:var(--projected)}
+#population-marker{fill:var(--active-color)}
+.year-control{position:relative}
+.year-rail{position:absolute;inset:50% 0 auto;transform:translateY(-50%);height:7px;background:#dce2e5;border-radius:6px;overflow:hidden;pointer-events:none}
+.year-rail::before{content:"";position:absolute;inset:0;background:linear-gradient(to right,var(--historical) var(--projection-start),var(--projected) var(--projection-start));clip-path:inset(0 calc(100% - var(--selected)) 0 0)}
+#year{position:relative;display:block;appearance:none;-webkit-appearance:none;width:calc(100% + 16px);max-width:none;height:24px;margin:0 -8px;padding:0;border:0;background:transparent;cursor:pointer}
+#year::-webkit-slider-runnable-track{height:6px;background:transparent}
+#year::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;margin-top:-5px;border:1px solid white;border-radius:50%;background:var(--active-color)}
+#year::-moz-range-track,#year::-moz-range-progress{height:6px;background:transparent}
+#year::-moz-range-thumb{box-sizing:border-box;width:16px;height:16px;border:1px solid white;border-radius:50%;background:var(--active-color)}
+.population-years{position:relative}
+.population-cutoff{position:absolute;left:var(--projection-start);transform:translateX(-50%);white-space:nowrap;color:#724019}
+@media(forced-colors:active){.year-rail{border:1px solid CanvasText}.year-rail::before{background:Highlight;forced-color-adjust:none}#year{--active-color:ButtonText}}
 </style></head>
 <body><main><h1>전국 순이동 · 인구구조 제약 비교</h1>
 <div class="notice" id="notice">
@@ -49,18 +62,23 @@
 <div class="controls"><div class="years">
 <div class="population-heading"><label for="year">전국 총인구</label><span id="population-value"><strong id="yearText"></strong>년 · <span id="population-count"></span></span></div>
 <div class="population-key"><span>확정인구</span><span class="projected">2023년부터 중위추계</span><small>국가데이터처 · 2022년 기준</small></div>
+<div class="population-timeline">
 <svg id="population-chart" role="img" aria-label="2001년부터 2052년까지의 전국 총인구 추이">
   <line id="population-reference" x1="0" x2="100%" stroke="#d5dfe3" />
   <text id="population-reference-label" x="1" fill="#546778" font-size="11">5,000만 명</text>
+  <line id="population-threshold" y1="0" y2="76" stroke="#7c878c" stroke-dasharray="4 4" />
   <svg width="100%" height="64" viewBox="0 0 510 64" preserveAspectRatio="none" overflow="visible">
     <polyline id="population-historical" class="population-trace" />
+    <polyline id="population-transition" class="population-trace" stroke-dasharray="5 4" />
     <polyline id="population-projected" class="population-trace" stroke-dasharray="5 4" />
   </svg>
   <line id="population-cursor" y1="0" y2="100%" stroke="#294b62" />
   <circle id="population-marker" r="4.5" fill="#174c56" stroke="white" stroke-width="1.5" />
 </svg>
-<input type="range" id="year" min="2001" max="2052" value="2052" aria-label="지도 연도">
-<div class="population-years"><span>2001년</span><span>2052년</span></div>
+<div class="year-control"><div class="year-rail" aria-hidden="true"></div>
+<input type="range" id="year" min="2001" max="2052" value="2052" aria-label="지도 연도"></div>
+<div class="population-years"><span>2001년</span><span class="population-cutoff">2023년 추계 시작</span><span>2052년</span></div>
+</div>
 </div>
 <div class="forecast-options"><label>연령집단<select id="group"><option value="total">전체 연령</option><option value="young">20~39세</option><option value="senior" selected>65세 이상</option></select></label><label>색상 범위<select id="scale"><option value="annual">동일 연도·패널 공통</option><option value="fixed">전체 기간 공통</option></select></label><button type="button" id="play" aria-pressed="false"><span class="play-icon" aria-hidden="true"></span><span id="play-label">연도 재생</span></button></div></div>
 <p class="muted" id="rule"></p><div class="maps"><section class="panel"><h2 id="beforeTitle">기존 재귀 예측</h2><p class="metric" id="beforeMetric"></p><svg id="before" class="map" role="group" aria-label="기존 순이동 지도"></svg></section><section class="panel"><h2 id="afterTitle">인구 노출량 연결 시나리오</h2><p class="metric" id="afterMetric"></p><svg id="after" class="map" role="group" aria-label="개선 시나리오 순이동 지도"></svg></section><section class="panel"><h2 id="thirdTitle">개선안 − 기존</h2><p class="metric" id="thirdMetric"></p><svg id="third" class="map" role="group" aria-label="차이 또는 관측 지도"></svg></section></div>
@@ -80,8 +98,15 @@ const populationTotals = [47370164, 47644736, 47892330, 48082519, 48184561, 4843
 const populationHeight = people => 58 - (people - 46000000) / 6000000 * 52;
 const populationPoints = populationTotals.map((people, index) => [index * 10, populationHeight(people)].join(','));
 const baseIndex = populationBase - populationStart;
+const timeline = document.querySelector('.population-timeline');
+const yearPosition = index => (100 * index / (populationTotals.length - 1)) + '%';
+const projectionStart = yearPosition(baseIndex + 1);
+timeline.style.setProperty('--projection-start', projectionStart);
+$('population-threshold').setAttribute('x1', projectionStart);
+$('population-threshold').setAttribute('x2', projectionStart);
 $('population-historical').setAttribute('points', populationPoints.slice(0, baseIndex + 1).join(' '));
-$('population-projected').setAttribute('points', populationPoints.slice(baseIndex).join(' '));
+$('population-transition').setAttribute('points', populationPoints.slice(baseIndex, baseIndex + 2).join(' '));
+$('population-projected').setAttribute('points', populationPoints.slice(baseIndex + 1).join(' '));
 const referenceHeight = populationHeight(50000000);
 $('population-reference').setAttribute('y1', referenceHeight);
 $('population-reference').setAttribute('y2', referenceHeight);
@@ -89,14 +114,16 @@ $('population-reference-label').setAttribute('y', referenceHeight - 3);
 function showNationalPopulation(year) {
   const index = year - populationStart;
   const people = populationTotals[index];
-  const x = (index / (populationTotals.length - 1) * 100) + '%';
+  const x = yearPosition(index);
+  timeline.style.setProperty('--selected', x);
+  timeline.classList.toggle('is-projected', year > populationBase);
   $('population-marker').setAttribute('cx', x);
   $('population-marker').setAttribute('cy', populationHeight(people));
   $('population-cursor').setAttribute('x1', x);
   $('population-cursor').setAttribute('x2', x);
   const count = people.toLocaleString('ko-KR') + '명';
   $('population-count').textContent = count;
-  $('year').setAttribute('aria-valuetext', year + '년 전국 총인구 ' + count);
+  $('year').setAttribute('aria-valuetext', year + '년 전국 ' + (year > populationBase ? '중위추계 인구 ' : '확정인구 ') + count);
 }
 function render(){const y=Number($('year').value),v=views(y);$('yearText').textContent=y;showNationalPopulation(y);
 const notice = y<=2023 ? '관측 집계로, 세 지도에 동일한 관측값 표시'
