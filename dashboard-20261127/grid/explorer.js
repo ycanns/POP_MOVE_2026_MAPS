@@ -26,7 +26,8 @@
     for(const view of sidoViews){
       const overlays = $('view-' + view).querySelectorAll('.province-overlay');
       for(const [control, template] of [['boundary', lines], ['names', names]]){
-        const checkbox = $(view + '-sido-' + control);
+        const controlView = view === 'net' && control === 'boundary' ? 'overview' : view;
+        const checkbox = $(controlView + '-sido-' + control);
         if(!checkbox) continue;
         const layers = Array.from(overlays, overlay => overlay.appendChild(template.cloneNode(true)));
         const update = () => {
@@ -47,7 +48,8 @@
       b.setAttribute('aria-selected',String(active));
       $('view-'+b.dataset.view).hidden=!active;
     });
-    $('overview-sido-control').hidden = id !== 'overview';
+    $('overview-sido-control').hidden = id !== 'overview' && id !== 'net';
+    $('net-sido-names-control').hidden = id !== 'net';
     if(id==='region')renderRegion();
   }
   document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.view)));

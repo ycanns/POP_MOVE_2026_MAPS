@@ -10,14 +10,17 @@
   const el = (tag, attrs={}, text='') => { const n=document.createElement(tag); for(const [k,v] of Object.entries(attrs)) k==='class'?n.className=v:n.setAttribute(k,String(v)); if(text)n.textContent=text; return n; };
   const root=el('section',{class:'origin-explorer','aria-labelledby':'origin-heading'});
   const heading=el('h3',{id:'origin-heading'},'선택 지점이 속한 권역의 출발지역');
-  const instructions=el('p',{},'• 지도 지점 또는 지역 목록에서 선택 / 전체 유입 대비 상위 10개 출발 권역 표시 / 나머지 출발 권역 미표시');
-  const caveat=el('p',{class:'origin-note'},'• 선택 공통 권역 전체의 이동 전망 / 격자 간 이동경로와 구분 / 참고 행정경계와 통합 권역의 범위 차이');
+  const note = el('ul', {class:'origin-note'});
+  note.append(
+    el('li', {}, '지도 지점 또는 지역 목록에서 선택 / 전체 유입 대비 상위 10개 출발 권역 표시 / 나머지 출발 권역 미표시'),
+    el('li', {}, '선택 공통 권역 전체의 이동 전망 / 격자 간 이동경로와 구분 / 참고 행정경계와 통합 권역의 범위 차이')
+  );
   const controls=el('div',{class:'origin-selection'}), regionLabel=el('label',{for:'origin-region'},'지역 선택'), region=el('select',{id:'origin-region'}), limitLabel=el('label',{for:'origin-limit'},'지도에 표시할 출발 권역'), limit=el('select',{id:'origin-limit'});
   for(const [v,t] of [['10','상위 10개'],['5','상위 5개']]) {const o=el('option',{value:v},t);limit.appendChild(o)}
   region.appendChild(el('option',{value:''},'지역을 선택하세요'));controls.append(regionLabel,region,limitLabel,limit);
   const status=el('p',{class:'origin-status',role:'status','aria-live':'polite'},'권역 간 이동 자료 불러오는 중');
   const summary=el('p',{},''), detail=el('ol',{'aria-label':'출발 권역별 예측 이동량'}), foot=el('p',{class:'origin-overflow'},'');
-  root.append(heading,instructions,caveat,controls,status,summary,detail,foot);view.append(root);
+  root.append(heading,note,controls,status,summary,detail,foot);view.append(root);
   image.classList.add('origin-click-target');image.setAttribute('tabindex','0');image.setAttribute('aria-label','순이동 격자 지도. 마우스로 지점을 선택하거나 아래 지역 선택 목록을 이용하세요.');
   const container=image.closest('.province-map'); if(!container)return;
   const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.setAttribute('class','origin-map-overlay');svg.setAttribute('viewBox','0 0 642 604');svg.setAttribute('preserveAspectRatio','xMidYMid meet');svg.setAttribute('aria-hidden','true');container.append(svg);
