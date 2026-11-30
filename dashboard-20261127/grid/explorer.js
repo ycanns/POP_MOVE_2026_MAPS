@@ -8,6 +8,7 @@
   let catalog,boundaries;
   const svgNS='http://www.w3.org/2000/svg';
   const sidoViews = ['overview', 'net', 'compare'];
+  const provinceLayers = [];
   function drawSido(data){
     const lines = document.createElementNS(svgNS, 'g');
     const names = document.createElementNS(svgNS, 'g');
@@ -15,7 +16,9 @@
     names.setAttribute('class', 'sido-names');
     for(const feature of data.features){
       const path = document.createElementNS(svgNS, 'path');
-      path.setAttribute('d', feature.paths.map(ring => ring.map(([x,y], i) => (i ? 'L' : 'M') + x + ' ' + y).join('') + 'Z').join(''));
+      const outline = feature.paths.map(ring => ring.map(([x,y], i) => (i ? 'L' : 'M') + x + ' ' + y).join('') + 'Z').join('');
+      path.setAttribute('d', outline);
+      provinceLayers.push({name: feature.name, label: feature.label, outline: new Path2D(outline)});
       lines.appendChild(path);
       const name = document.createElementNS(svgNS, 'text');
       name.setAttribute('x', feature.label[0]);
@@ -37,8 +40,9 @@
         update();
       }
     }
+    refreshVisibleRegion();
   }
-  fetch(root+'sido-boundaries.json?v=sido-20261029').then(r=>{if(!r.ok)throw Error('sido');return r.json()}).then(drawSido).catch(()=>{for(const view of sidoViews)$(view+'-sido-error').textContent='시도 경계를 불러오지 못했습니다. 연결을 확인하고 새로고침해 주세요.'});
+  fetch(root+'sido-boundaries.json?v=sido-20261029').then(r=>{if(!r.ok)throw Error('sido');return r.json()}).then(drawSido).catch(()=>{for(const view of [...sidoViews, 'region'])$(view+'-sido-error').textContent='시도 경계를 불러오지 못했습니다. 연결을 확인하고 새로고침해 주세요.'});
 
   const legend=(m)=>m==='netflow' ? `순이동 · 대칭로그 (±${fmt(catalog.net_max)}, 선형 구간 ±1)` : `유입·유출 · 로그 (0.01 ~ ${fmt(catalog.flow_max)}, 0은 흰색)`;
   function setLegend(container,m){container.textContent=legend(m);container.className='legend '+(m==='netflow'?'net':'flow')}
@@ -48,8 +52,8 @@
       b.setAttribute('aria-selected',String(active));
       $('view-'+b.dataset.view).hidden=!active;
     });
-    $('overview-sido-control').hidden = id !== 'overview' && id !== 'net';
-    $('net-sido-names-control').hidden = id !== 'net';
+    $('overview-sido-control').hidden = id === 'compare';
+    $('net-sido-names-control').hidden = id !== 'net' && id !== 'region';
     for (const label of document.querySelectorAll('[data-compare-sido]')) {
       label.hidden = id !== 'compare';
     }
@@ -67,13 +71,53 @@
   function updateMunicipal(){let province=$('region-province').value;const cities=catalog.items.filter(x=>x.kind==='municipal'&&x.province===province).sort((a,b)=>a.name.localeCompare(b.name,'ko')||a.code.localeCompare(b.code));select('region-city',[['','시도 전체'],...cities.map(x=>[x.code,x.name+' · '+x.code])],'');renderRegion()}
   let request=0;
   function loadImage(src){return new Promise((resolve,reject)=>{let img=new Image();img.onload=()=>resolve(img);img.onerror=reject;img.src=src})}
+
+  function drawRegionProvinces(ctx, x0, y0, scale, provinceName, fallbackLabel) {
+    if ($('overview-sido-boundary').checked) {
+      ctx.save();
+      ctx.setTransform(scale, 0, 0, scale, -x0 * scale, -y0 * scale);
+      ctx.strokeStyle = '#203b54';
+      ctx.lineWidth = 2 / scale;
+      ctx.lineJoin = 'round';
+      for (const province of provinceLayers) ctx.stroke(province.outline);
+      ctx.restore();
+    }
+    if (!$('net-sido-names').checked) return;
+
+    ctx.save();
+    ctx.font = "bold 18px 'Malgun Gothic', sans-serif";
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.lineWidth = 4;
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = 'white';
+    ctx.fillStyle = '#153955';
+    for (const province of provinceLayers) {
+      let x = (province.label[0] - x0) * scale;
+      let y = (province.label[1] - y0) * scale;
+      if (x < 0 || y < 0 || x > ctx.canvas.width || y > ctx.canvas.height) {
+        if (province.name !== provinceName || !fallbackLabel) continue;
+        x = (fallbackLabel[0] - x0) * scale;
+        y = (fallbackLabel[1] - y0) * scale;
+        if ($('region-labels').checked) y -= 22;
+      }
+      const inset = Math.min(ctx.canvas.width / 2, ctx.measureText(province.name).width / 2 + 3);
+      x = Math.max(inset, Math.min(ctx.canvas.width - inset, x));
+      y = Math.max(11, Math.min(ctx.canvas.height - 11, y));
+      ctx.strokeText(province.name, x, y);
+      ctx.fillText(province.name, x, y);
+    }
+    ctx.restore();
+  }
+  function refreshVisibleRegion() {
+    if (!$('view-region').hidden) renderRegion();
+  }
   async function renderRegion(){
     if(!catalog||!boundaries)return;
     const g=$('region-group').value,y=$('region-year').value,m=$('region-metric').value,p=$('region-province').value,c=$('region-city').value;
     const item=catalog.items.find(x=>x.kind===(c?'municipal':'province')&&x.code===(c||p));if(!item)return;
     const selected=boundaries.features.filter(f=>c?f.code===c:f.province===p);let id=++request;
     $('region-title').textContent=`${item.name} · ${y}년 · ${labels[g]} · ${measures[m]}`;setLegend($('region-legend'),m);
-    $('region-note').textContent=`• ${item.name}에 겹치는 ${fmt(item.grids)}개 격자 확대 / 경계 격자는 전체값 표시로 시군구별 배분 합계와 차이 가능`;
     try{
       const [img,mask]=await Promise.all([loadImage(uri(g,y,m)),loadImage(root+'masks/'+item.kind+'_'+item.code+'.png?v=boundaries-20261029')]);if(id!==request)return;
       let buffer=document.createElement('canvas');buffer.width=catalog.width;buffer.height=catalog.height;let ctx=buffer.getContext('2d');ctx.drawImage(img,0,0);ctx.globalCompositeOperation='destination-in';ctx.drawImage(mask,0,0);
@@ -83,8 +127,13 @@
       target.drawImage(buffer,-x0*scale,-y0*scale,catalog.width*scale,catalog.height*scale);
       if($('region-boundary').checked){target.strokeStyle='rgba(28,37,47,.85)';target.lineWidth=1.3;target.lineJoin='round';for(const f of boundaries.features){if(f.bbox[2]<x0||f.bbox[0]>x1||f.bbox[3]<y0||f.bbox[1]>y1)continue;target.beginPath();for(const ring of f.paths){ring.forEach((pt,j)=>{let px=(pt[0]-x0)*scale,py=(pt[1]-y0)*scale;j?target.lineTo(px,py):target.moveTo(px,py)});target.closePath()}target.lineWidth=c===f.code?2:1.1;target.stroke()}}
       if($('region-labels').checked){target.font='bold 18px Malgun Gothic, sans-serif';target.textAlign='center';target.textBaseline='middle';target.lineWidth=4;target.strokeStyle='white';target.fillStyle='#142636';for(const f of selected){const px=(f.label[0]-x0)*scale,py=(f.label[1]-y0)*scale;target.strokeText(f.name,px,py);target.fillText(f.name,px,py)}}
-      cv.setAttribute('aria-label',`${item.name} ${y}년 ${labels[g]} ${measures[m]} 격자 배분 지도, 시군구 경계 참고 표시`);$('region-error').textContent='';
+      const provinceName = $('region-province').selectedOptions[0].textContent;
+      drawRegionProvinces(target, x0, y0, scale, provinceName, selected[0]?.label);
+      cv.setAttribute('aria-label',`${item.name} ${y}년 ${labels[g]} ${measures[m]} 격자 배분 지도`);$('region-error').textContent='';
     }catch(e){if(id===request)$('region-error').textContent='지도 파일을 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 선택해 주세요.'}
+  }
+  for (const control of ['overview-sido-boundary', 'net-sido-names']) {
+    $(control).addEventListener('change', refreshVisibleRegion);
   }
   $('region-province').addEventListener('change',updateMunicipal);for(const n of ['city','year','group','metric','boundary','labels'])$('region-'+n).addEventListener('change',renderRegion);
   Promise.all(['catalog.json','boundaries.json'].map(path=>fetch(root+path+'?v=boundaries-20261029').then(r=>{if(!r.ok)throw Error(path);return r.json()}))).then(([data,shapes])=>{catalog=data;boundaries=shapes;select('region-province',catalog.items.filter(x=>x.kind==='province').map(x=>[x.code,x.name]),'11');updateMunicipal();setLegend($('overview-flow-legend'),'inflow');setLegend($('overview-net-legend'),'netflow');setLegend($('large-net-legend'),'netflow');for(const side of ['a','b'])setLegend($(side+'-legend'),$(side+'-metric').value)}).catch(()=>{$('region-error').textContent='지역 지도 목록을 불러오지 못했습니다. 이 화면은 HTTP 또는 GitHub Pages에서 열어 주세요.'});
