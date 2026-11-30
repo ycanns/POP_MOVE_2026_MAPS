@@ -50,6 +50,9 @@
     });
     $('overview-sido-control').hidden = id !== 'overview' && id !== 'net';
     $('net-sido-names-control').hidden = id !== 'net';
+    for (const label of document.querySelectorAll('[data-compare-sido]')) {
+      label.hidden = id !== 'compare';
+    }
     if(id==='region')renderRegion();
   }
   document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.view)));
