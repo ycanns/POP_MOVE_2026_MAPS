@@ -68,7 +68,7 @@
     img.dataset.request=request;img.dataset.loaded='';img.dataset.failed='false';
     img.alt=`${y}년 ${modeNames[mode]} ${metricNames[metric]} 격자 지도`;
     $(prefix+'-title').textContent=prefix==='cmp-a'
-      ? `${y}년 · 기준 · ${metricNames[metric]}`
+      ? `${y}년 · ${metricNames[metric]}`
       : `${y}년 · ${modeNames[mode]} · ${metricNames[metric]}`;
     $(prefix+'-legend').textContent=legend(metric);$(prefix+'-legend').dataset.scale=(metric==='population'||metric==='netflow'||metric.endsWith('_netflow'))?'diverging':'sequential';
     $(prefix+'-note').textContent=baseText(mode);
