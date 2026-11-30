@@ -7,26 +7,49 @@
   const fmt=n=>Number(n).toLocaleString('ko-KR',{maximumFractionDigits:1});
   let catalog,boundaries;
   const svgNS='http://www.w3.org/2000/svg';
+  const sidoViews = ['overview', 'net', 'compare'];
   function drawSido(data){
-    for(const id of ['large-net-map','a-map','b-map']){
-      const svg=$(id+'-sido'), lines=document.createElementNS(svgNS,'g'), names=document.createElementNS(svgNS,'g');
-      lines.setAttribute('class','sido-lines'); names.setAttribute('class','sido-names');
-      for(const f of data.features){
-        const path=document.createElementNS(svgNS,'path');
-        path.setAttribute('d',f.paths.map(r=>r.map((p,i)=>(i?'L':'M')+p[0]+' '+p[1]).join('')+'Z').join(''));lines.appendChild(path);
-        const name=document.createElementNS(svgNS,'text');name.setAttribute('x',f.label[0]);name.setAttribute('y',f.label[1]);name.textContent=f.name;names.appendChild(name);
-      }
-      svg.replaceChildren(lines,names);
+    const lines = document.createElementNS(svgNS, 'g');
+    const names = document.createElementNS(svgNS, 'g');
+    lines.setAttribute('class', 'sido-lines');
+    names.setAttribute('class', 'sido-names');
+    for(const feature of data.features){
+      const path = document.createElementNS(svgNS, 'path');
+      path.setAttribute('d', feature.paths.map(ring => ring.map(([x,y], i) => (i ? 'L' : 'M') + x + ' ' + y).join('') + 'Z').join(''));
+      lines.appendChild(path);
+      const name = document.createElementNS(svgNS, 'text');
+      name.setAttribute('x', feature.label[0]);
+      name.setAttribute('y', feature.label[1]);
+      name.textContent = feature.name;
+      names.appendChild(name);
     }
-    updateSidoLayers();
+    for(const view of sidoViews){
+      const overlays = $('view-' + view).querySelectorAll('.province-overlay');
+      for(const [control, template] of [['boundary', lines], ['names', names]]){
+        const checkbox = $(view + '-sido-' + control);
+        if(!checkbox) continue;
+        const layers = Array.from(overlays, overlay => overlay.appendChild(template.cloneNode(true)));
+        const update = () => {
+          for(const layer of layers) layer.style.display = checkbox.checked ? '' : 'none';
+        };
+        checkbox.addEventListener('change', update);
+        update();
+      }
+    }
   }
-  function updateSidoLayers(){for(const id of ['large-net-map','a-map','b-map']){const svg=$(id+'-sido'), prefix=id==='large-net-map'?'net':'compare';for(const layer of ['lines','names']){const g=svg.querySelector('.sido-'+layer);if(g)g.style.display=$(prefix+'-sido-'+(layer==='lines'?'boundary':'names')).checked?'':'none'}}}
-  for(const id of ['net-sido-names','compare-sido-names','net-sido-boundary','compare-sido-boundary'])$(id).addEventListener('change',updateSidoLayers);
-  fetch(root+'sido-boundaries.json?v=sido-20261029').then(r=>{if(!r.ok)throw Error('sido');return r.json()}).then(drawSido).catch(()=>{for(const id of ['net-sido-error','compare-sido-error'])$(id).textContent='시도 경계를 불러오지 못했습니다. 연결을 확인하고 새로고침해 주세요.'});
+  fetch(root+'sido-boundaries.json?v=sido-20261029').then(r=>{if(!r.ok)throw Error('sido');return r.json()}).then(drawSido).catch(()=>{for(const view of sidoViews)$(view+'-sido-error').textContent='시도 경계를 불러오지 못했습니다. 연결을 확인하고 새로고침해 주세요.'});
 
-  const legend=(m)=>m==='netflow' ? `순이동 · 슬롯 사건 수 · 대칭로그 (±${fmt(catalog.net_max)}, 선형 구간 ±1)` : `유입·유출 · 슬롯 사건 수 · 로그 (0.01 ~ ${fmt(catalog.flow_max)}, 0은 흰색)`;
+  const legend=(m)=>m==='netflow' ? `순이동 · 대칭로그 (±${fmt(catalog.net_max)}, 선형 구간 ±1)` : `유입·유출 · 로그 (0.01 ~ ${fmt(catalog.flow_max)}, 0은 흰색)`;
   function setLegend(container,m){container.textContent=legend(m);container.className='legend '+(m==='netflow'?'net':'flow')}
-  function showTab(id){document.querySelectorAll('[data-view]').forEach(b=>{const active=b.dataset.view===id;b.setAttribute('aria-selected',String(active));document.getElementById('view-'+b.dataset.view).hidden=!active});if(id==='region')renderRegion()}
+  function showTab(id){
+    document.querySelectorAll('[data-view]').forEach(b=>{
+      const active=b.dataset.view===id;
+      b.setAttribute('aria-selected',String(active));
+      $('view-'+b.dataset.view).hidden=!active;
+    });
+    $('overview-sido-control').hidden = id !== 'overview';
+    if(id==='region')renderRegion();
+  }
   document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.view)));
   function renderOverview(){const y=$('year').value,g=$('group').value;for(const m of Object.keys(measures)){const el=$('overview-'+m);el.src=uri(g,y,m);el.alt=`${y}년 ${labels[g]} ${measures[m]} 격자 배분 지도`}let large=$('large-net-map');large.src=uri(g,y,'netflow');large.alt=`${y}년 ${labels[g]} 순이동 격자 배분 지도`}
   $('year').addEventListener('change',renderOverview);$('group').addEventListener('change',renderOverview);$('back').addEventListener('click',renderOverview);$('next').addEventListener('click',renderOverview);renderOverview();
