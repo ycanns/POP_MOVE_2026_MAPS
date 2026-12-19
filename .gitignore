@@ -1,0 +1,23 @@
+# Keep data exports, model files, credentials and backups outside the visualization repository.
+*.[cC][sS][vV]
+*.[jJ][sS][oO][nN]
+*.jsonl
+*.geojson
+*.parquet
+*.xlsx
+*.xls
+*.tsv
+*.npz
+*.npy
+*.pkl
+*.pt
+*.pth
+*.ckpt
+*.zip
+*.tar
+*.gz
+*.7z
+*.bundle
+*.bak
+.env
+.env.*
