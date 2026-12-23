@@ -5,12 +5,16 @@
 | 시각화 | 바로가기 |
 |---|---|
 | 통합 인구와 이동 전망 대시보드 | [새 대시보드 열기](https://ycanns.github.io/POP_MOVE_2026_MAPS/dashboard-20261127/) |
+| 2052 격자단위 인구이동 예측 | [3D 격자 지도 열기](https://ycanns.github.io/POP_MOVE_2026_MAPS/dashboard-20261127/#grid) |
+| 정책 가정별 변화 | [3D 정책 지도 열기](https://ycanns.github.io/POP_MOVE_2026_MAPS/dashboard-20261127/#policy) |
 | 전국 순이동·인구구조 제약 비교 | [대시보드 열기](https://ycanns.github.io/POP_MOVE_2026_MAPS/) |
 | 시도 통제총량 기반 인구 배분 | [인구 배분 보기](https://ycanns.github.io/POP_MOVE_2026_MAPS/population/) |
 | GAT 순이동 연결 인구 비교 | [GAT 연결 비교 보기](https://ycanns.github.io/POP_MOVE_2026_MAPS/population-gat/) |
 | 격자 인구이동 배분 시나리오 · grid-flow | [격자 지도 보기](https://ycanns.github.io/POP_MOVE_2026_MAPS/grid-flow/) |
 | 격자 인구이동 배분 시나리오 · cnn-gat | [CNN·GAT 지도 보기](https://ycanns.github.io/POP_MOVE_2026_MAPS/cnn-gat/) |
 | 정책 시뮬레이션 · XGBoost×GAT | [정책 민감도 대시보드 열기](https://ycanns.github.io/POP_MOVE_2026_MAPS/policy-sensitivity/) |
+
+3D 지도에서 드래그로 시점을 바꾸고 휠로 확대하거나 축소할 수 있습니다. 기둥 높이는 각 지도 범례의 색상 등급에 따른 상대 크기입니다. 화면 상단에서 2D로 전환할 수 있습니다.
 
 정책 민감도는 가정에 따른 조건부 격자 배분 결과이며 공식 시군구 추계나 정책의 인과효과가 아닙니다. 각 화면의 관측·시나리오 구분과 해석상 주의사항을 함께 확인해 주세요.
 
