@@ -118,6 +118,7 @@
     const g=$('region-group').value,y=$('region-year').value,m=$('region-metric').value,p=$('region-province').value,c=$('region-city').value;
     const item=catalog.items.find(x=>x.kind===(c?'municipal':'province')&&x.code===(c||p));if(!item)return;
     const selected=boundaries.features.filter(f=>c?f.code===c:f.province===p);let id=++request;
+    window.Relief?.wait($('region-map'));
     $('region-title').textContent=`${item.name} · ${y}년 · ${labels[g]} · ${measures[m]}`;setLegend($('region-legend'),m);
     try{
       const [img,mask]=await Promise.all([loadImage(uri(g,y,m)),loadImage(root+'masks/'+item.kind+'_'+item.code+'.png?v=boundaries-20261029')]);if(id!==request)return;
@@ -131,7 +132,8 @@
       const provinceName = $('region-province').selectedOptions[0].textContent;
       drawRegionProvinces(target, x0, y0, scale, provinceName, selected[0]?.label);
       cv.setAttribute('aria-label',`${item.name} ${y}년 ${labels[g]} ${measures[m]} 격자 배분 지도`);$('region-error').textContent='';
-    }catch(e){if(id===request)$('region-error').textContent='지도 파일을 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 선택해 주세요.'}
+      window.Relief?.region(cv,img,mask,item);
+    }catch(e){if(id===request)window.Relief?.wait($('region-map'),true);if(id===request)$('region-error').textContent='지도 파일을 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 선택해 주세요.'}
   }
   for (const control of ['overview-sido-boundary', 'net-sido-names']) {
     $(control).addEventListener('change', refreshVisibleRegion);

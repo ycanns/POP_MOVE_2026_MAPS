@@ -96,6 +96,7 @@
       el(side, 'note').textContent = `• 확대 범위: ${item.name}에 겹치는 격자 ${fmt(item.grids)}개`;
       setLegends();
       const pendingCanvas = el(side, 'map');
+      window.Relief?.wait(pendingCanvas);
       pendingCanvas.getContext('2d').clearRect(0, 0, pendingCanvas.width, pendingCanvas.height);
       pendingCanvas.setAttribute('aria-label', `${title} 지도 불러오는 중`);
       el(side, 'error').textContent = '지도를 불러오는 중.';
@@ -150,9 +151,11 @@
       }
       canvas.setAttribute('aria-label', `${title} 지도`);
       el(side, 'error').textContent = '';
+      window.Relief?.region(canvas,image,mask,item);
     } catch (error) {
       if (current()) {
         el(side, 'map').getContext('2d').clearRect(0, 0, el(side, 'map').width, el(side, 'map').height);
+        window.Relief?.wait(el(side,'map'),true);
         el(side, 'error').textContent = '지역 지도 또는 경계 자료를 불러오지 못함. 연결 확인 후 다시 선택 필요.';
       }
     }
