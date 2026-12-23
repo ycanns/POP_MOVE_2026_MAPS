@@ -132,16 +132,33 @@
     }
     return area.texture={atlas,lines,key,args:[x0-pad,y0-pad,atlas.width/sz,atlas.height/sz]};
   }
+  // Retain the two horizontal extremes of each 1 km row, including the offshore islands.
+  // Fit the full projected width at the initial zoom for any bearing.
+  const edges=new Map();
+  for(const f of national.provinces)for(const ring of f.paths)for(const [x,y] of ring){
+    const row=Math.floor(y),bounds=edges.get(row);
+    if(bounds){bounds[0]=Math.min(bounds[0],x);bounds[1]=Math.max(bounds[1],x)}
+    else edges.set(row,[x,x]);
+  }
+  function nationalWidth(c,s){
+    let left=Infinity,right=-Infinity;
+    for(const [y,[a,b]] of edges){
+      const m=(a-321)*c-(y-302)*s,n=(b-321)*c-(y-302)*s;
+      left=Math.min(left,m,n);right=Math.max(right,m,n);
+    }
+    return {width:right-left+2,center:(right+left)/2};
+  }
   function transform(view,w,h){
     const {angle,tilt,zoom,dx,dy}=view.camera;
     const regional=!!view.config.region;
     const [x0,y0,x1,y1]=view.area.box;
     const c=Math.cos(angle),s=Math.sin(angle),ct=Math.cos(tilt),st=Math.sin(tilt);
-    const sx=regional?x1-x0:615,sy=regional?y1-y0:610;
+    const span=regional?null:nationalWidth(c,s);
+    const sx=regional?x1-x0:span.width,sy=regional?y1-y0:610;
     const base=Math.min(w*(regional ? .82:.92)/sx,h*(regional ? .98:1.02)/sy);
     const k=base*zoom;
     const high=Math.min(w,h)*(regional ? .235 : .205)*Number(height.value)/100*Math.sqrt(zoom);
-    const x=regional?(x1+x0)/2:295,y=regional?(y1+y0)/2:298;
+    const x=regional?(x1+x0)/2:321+span.center*c,y=regional?(y1+y0)/2:302-span.center*s;
     const ox=w*(.5+dx),oy=h*(.54+dy);
     const point=(px,py,z=0)=>[ox+((px-x)*c-(py-y)*s)*k,oy+((px-x)*s+(py-y)*c)*k*ct-z*high*st];
     const floor=(u,v)=>{const a=(u-ox)/k,b=(v-oy)/(k*ct);return[x+c*a+s*b,y-s*a+c*b]};
@@ -171,6 +188,7 @@
     }
   }
   function caption(ctx,name,x,y,size=12,color='#1c394c'){
+    if (name!=='독도 Dokdo')name=window.MapI18n.label(name);
     ctx.font='bold '+size+'px "Malgun Gothic",sans-serif';
     ctx.textBaseline='middle';ctx.textAlign='center';
     const half=ctx.measureText(name).width/2+4;
@@ -182,6 +200,27 @@
   }
   function annotations(view,ctx,v){
     const {area,config}=view;
+    // Pin the actual eastern island of Dokdo in the public Ulleung-gun geometry.
+    // At national scale the two island outlines occupy about one raster cell together.
+    if(!config.region||view.item?.code==='47'||view.item?.code==='47940'){
+      const [dx,dy]=v.point(641.677,137.373);
+      if(dx>0&&dx<v.w&&dy>0&&dy<v.h){
+        const dir=dx>v.w/2?-1:1;
+        // Keep the label clear of Ulleungdo as the view rotates.
+        const [,uy]=v.point(550.998,111.955);
+        const lift=dy<60||dy>=uy&&dy<v.h-75?1:-1;
+        const sz=clamp(v.w*.026,11,23);
+        const tx=dx+dir*sz*2.7,ty=dy+lift*sz*1.85;
+        ctx.save();
+        ctx.beginPath();ctx.moveTo(dx,dy);ctx.lineTo(tx-dir*sz,ty-lift*sz*.65);
+        ctx.strokeStyle='#fff';ctx.lineWidth=4;ctx.stroke();
+        ctx.strokeStyle='#1d4b67';ctx.lineWidth=1.5;ctx.stroke();
+        ctx.beginPath();ctx.arc(dx,dy,sz*.21,0,Math.PI*2);
+        ctx.fillStyle='#143f5a';ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=1.6;ctx.stroke();
+        caption(ctx,'독도 Dokdo',tx,ty,sz,'#123c54');
+        ctx.restore();
+      }
+    }
     if(checked(config.munNames)){
       for(const f of area.cities)caption(ctx,f.name,...v.point(...f.label),11);
     }
@@ -202,16 +241,24 @@
         ctx.beginPath();ctx.arc(a,b,r,0,Math.PI*2);
         ctx.fillStyle=color;ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=1.6;ctx.stroke();
       };
-      for(const o of origins){
-        const [u,t]=v.point(o.x,o.y);
-        const rise=Math.min(v.h*.3,24+Math.hypot(x-u,y-t)*.28);
-        ctx.beginPath();ctx.moveTo(u,t);
-        ctx.quadraticCurveTo((u+x)/2,(t+y)/2-rise*2,x,y);
-        ctx.lineWidth=3.4;ctx.strokeStyle='#ffffffb0';ctx.stroke();
-        ctx.lineWidth=clamp(1+Math.sqrt(o.share)*.33,1,3.3);ctx.strokeStyle='#006d75df';ctx.stroke();
-        dot(u,t,3.2,'#006d75');
+      const r=clamp(v.w/690,1,1.6);
+      const points=origins.map(o=>({...o,xy:v.point(o.x,o.y)}))
+        .sort((a,b)=>a.xy[0]-b.xy[0]);
+      for(const [j,o] of points.entries()){
+        const [u,t]=o.xy;
+        const dist=Math.hypot(x-u,y-t);
+        const rise=Math.min(v.h*.28,24+dist*.32);
+        const spread=(j-(points.length-1)/2)*Math.min(v.w*.027,dist*.047);
+        const cx=(u+x)/2+spread,cy=(t+y)/2-rise*2;
+        const weight=r*clamp(1.6+Math.sqrt(o.share)*.36,1.6,3.7);
+        ctx.beginPath();ctx.moveTo(u,t);ctx.quadraticCurveTo(cx,cy,x,y);
+        ctx.lineWidth=weight+2*r;ctx.strokeStyle='#ffffffc9';ctx.stroke();
+        ctx.lineWidth=weight;ctx.strokeStyle='#005c65ef';ctx.stroke();
       }
-      dot(x,y,6,'#e3512c');caption(ctx,dest.name,x,y+17,13);
+      for(const o of points)dot(...o.xy,r*4.1,'#00747c');
+      dot(x,y,7*r,'#ea591c');
+      const sy=y>v.h-50?y-21*r:y+19*r;
+      caption(ctx,dest.name,x,sy,14*r);
     }
   }
   function render(view){
@@ -239,7 +286,7 @@
   function setPixels(view,image,mask,item){
     if(!supported||failed)return;
     const key=image.src+'|'+(mask?.src||'');
-    const name=view.source.alt||view.source.getAttribute('aria-label')||'격자 지도';
+    const name=window.MapI18n.original(view.source,'alt')||window.MapI18n.original(view.source,'aria-label')||'격자 지도';
     view.caption.textContent=name;
     view.canvas.setAttribute('aria-label',name+' 3D. 화살표로 회전과 기울기 조절, 더하기와 빼기로 확대·축소, Home 키로 시점 초기화');
     if(key!==view.key||!view.mesh){
@@ -471,5 +518,26 @@
     if(enabled)sync();
   }));
   document.addEventListener('change',refresh);
+  document.addEventListener('maplanguagechange',()=>{for(const v of views)v.tip.hidden=true;refresh()});
+  // The profile link opens the same destination, year, age group and view as its preview.
+  document.addEventListener('DOMContentLoaded',()=>{
+    if(!grid)return;
+    let q=new URLSearchParams(location.search);
+    try{if(window.parent!==window&&window.parent.MapI18n)q=new URLSearchParams(parent.location.search)}catch{}
+    if(q.get('view')!=='net')return;
+    for(const [id,key] of [['year','year'],['group','group'],['origin-region','to']]){
+      const e=$(id),val=q.get(key);
+      if(val&&Array.from(e.options).some(o=>o.value===val)){
+        e.value=val;e.dispatchEvent(new Event('change',{bubbles:true}));
+      }
+    }
+    document.querySelector('[data-view="net"]').click();
+    if(q.get('viewpoint')==='profile'){
+      const net=views.find(v=>v.config.origins);
+      net.camera.angle=18*deg;
+      net.camera.tilt=35*deg;
+      height.value='180';height.dispatchEvent(new Event('input'));
+    }
+  });
   setMode(true);if(enabled)sync();
 })();

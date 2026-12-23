@@ -146,7 +146,9 @@
         target.textBaseline = 'middle'; target.lineWidth = 4; target.strokeStyle = 'white'; target.fillStyle = '#142636';
         for (const f of selected) {
           const px = (f.label[0] - x0) * scale, py = (f.label[1] - y0) * scale;
-          target.strokeText(f.name, px, py); target.fillText(f.name, px, py);
+          const name = window.MapI18n?.label(f.name) ?? f.name;
+          const limit = name === f.name ? canvas.width : Math.min(canvas.width, city ? 300 : 122);
+          target.strokeText(name, px, py, limit); target.fillText(name, px, py, limit);
         }
       }
       canvas.setAttribute('aria-label', `${title} 지도`);
@@ -171,4 +173,8 @@
     }
   }
   window.policyRegionRender = () => Promise.all(sides.map(render));
+  document.addEventListener('maplanguagechange', () => {
+    if (!catalog || $('tab-region').hidden) return;
+    for (const side of sides) if (el(side, 'labels').checked) render(side);
+  });
 })();

@@ -5,6 +5,7 @@
 | 시각화 | 바로가기 |
 |---|---|
 | 통합 인구와 이동 전망 대시보드 | [새 대시보드 열기](https://ycanns.github.io/POP_MOVE_2026_MAPS/dashboard-20261127/) |
+| Regional Population and Migration Outlook | [Open in English](https://ycanns.github.io/POP_MOVE_2026_MAPS/dashboard-20261127/?lang=en#national) |
 | 2052 격자단위 인구이동 예측 | [3D 격자 지도 열기](https://ycanns.github.io/POP_MOVE_2026_MAPS/dashboard-20261127/#grid) |
 | 정책 가정별 변화 | [3D 정책 지도 열기](https://ycanns.github.io/POP_MOVE_2026_MAPS/dashboard-20261127/#policy) |
 | 전국 순이동·인구구조 제약 비교 | [대시보드 열기](https://ycanns.github.io/POP_MOVE_2026_MAPS/) |

@@ -73,6 +73,7 @@
   let request=0;
   function loadImage(src){return new Promise((resolve,reject)=>{let img=new Image();img.onload=()=>resolve(img);img.onerror=reject;img.src=src})}
 
+  const mapLabel = name => window.MapI18n?.label(name) ?? name;
   function drawRegionProvinces(ctx, x0, y0, scale, provinceName, fallbackLabel) {
     if ($('overview-sido-boundary').checked) {
       ctx.save();
@@ -102,14 +103,18 @@
         y = (fallbackLabel[1] - y0) * scale;
         if ($('region-labels').checked) y -= 22;
       }
-      const inset = Math.min(ctx.canvas.width / 2, ctx.measureText(province.name).width / 2 + 3);
+      const label = mapLabel(province.name);
+      const inset = Math.min(ctx.canvas.width / 2, ctx.measureText(label).width / 2 + 3);
       x = Math.max(inset, Math.min(ctx.canvas.width - inset, x));
       y = Math.max(11, Math.min(ctx.canvas.height - 11, y));
-      ctx.strokeText(province.name, x, y);
-      ctx.fillText(province.name, x, y);
+      ctx.strokeText(label, x, y);
+      ctx.fillText(label, x, y);
     }
     ctx.restore();
   }
+  document.addEventListener('maplanguagechange', () => {
+    if ($('region-labels').checked || $('net-sido-names').checked) refreshVisibleRegion();
+  });
   function refreshVisibleRegion() {
     if (!$('view-region').hidden) renderRegion();
   }
@@ -128,8 +133,20 @@
       let scale=Math.min(800/(x1-x0),800/(y1-y0)),cv=$('region-map');cv.width=Math.max(1,Math.round((x1-x0)*scale));cv.height=Math.max(1,Math.round((y1-y0)*scale));let target=cv.getContext('2d');target.imageSmoothingEnabled=false;
       target.drawImage(buffer,-x0*scale,-y0*scale,catalog.width*scale,catalog.height*scale);
       if($('region-boundary').checked){target.strokeStyle='rgba(28,37,47,.85)';target.lineWidth=1.3;target.lineJoin='round';for(const f of boundaries.features){if(f.bbox[2]<x0||f.bbox[0]>x1||f.bbox[3]<y0||f.bbox[1]>y1)continue;target.beginPath();for(const ring of f.paths){ring.forEach((pt,j)=>{let px=(pt[0]-x0)*scale,py=(pt[1]-y0)*scale;j?target.lineTo(px,py):target.moveTo(px,py)});target.closePath()}target.lineWidth=c===f.code?2:1.1;target.stroke()}}
-      if($('region-labels').checked){target.font='bold 18px Malgun Gothic, sans-serif';target.textAlign='center';target.textBaseline='middle';target.lineWidth=4;target.strokeStyle='white';target.fillStyle='#142636';for(const f of selected){const px=(f.label[0]-x0)*scale,py=(f.label[1]-y0)*scale;target.strokeText(f.name,px,py);target.fillText(f.name,px,py)}}
-      const provinceName = $('region-province').selectedOptions[0].textContent;
+      if ($('region-labels').checked) {
+        target.font = 'bold 18px Malgun Gothic, sans-serif';
+        target.textAlign = 'center'; target.textBaseline = 'middle';
+        target.lineWidth = 4; target.strokeStyle = 'white'; target.fillStyle = '#142636';
+        for (const f of selected) {
+          const px = (f.label[0] - x0) * scale, py = (f.label[1] - y0) * scale;
+          const label = mapLabel(f.name);
+          const limit = label === f.name ? cv.width : Math.min(cv.width, c ? 300 : 122);
+          const inset = Math.min(limit, target.measureText(label).width) / 2;
+          const x = label === f.name ? px : Math.min(cv.width - inset, Math.max(inset, px));
+          target.strokeText(label, x, py, limit); target.fillText(label, x, py, limit);
+        }
+      }
+      const provinceName = catalog.items.find(x => x.kind === 'province' && x.code === p)?.name;
       drawRegionProvinces(target, x0, y0, scale, provinceName, selected[0]?.label);
       cv.setAttribute('aria-label',`${item.name} ${y}년 ${labels[g]} ${measures[m]} 격자 배분 지도`);$('region-error').textContent='';
       window.Relief?.region(cv,img,mask,item);
