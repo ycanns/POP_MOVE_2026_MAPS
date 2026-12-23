@@ -23,5 +23,11 @@ nationalFrame.addEventListener('load', () => {
     interpretation.remove();
   }
 });
-document.querySelectorAll('iframe').forEach(f=>f.addEventListener('load',()=>{resize(f);try{new ResizeObserver(()=>resize(f)).observe(f.contentDocument.body)}catch(e){}}));window.addEventListener('resize',()=>resize(document.querySelector('[role=tabpanel]:not([hidden]) iframe')));selectTab(location.hash.slice(1));
+document.querySelectorAll('iframe').forEach(f=>f.addEventListener('load',()=>{resize(f);try{new ResizeObserver(()=>resize(f)).observe(f.contentDocument.body)}catch(e){}}));window.addEventListener('resize',()=>resize(document.querySelector('[role=tabpanel]:not([hidden]) iframe')));
+function openLinkedTab(){
+  const key=location.hash.slice(1);
+  if(Object.hasOwn(info,key))selectTab(key);
+}
+window.addEventListener('hashchange',openLinkedTab);
+selectTab(location.hash.slice(1));
 </script></body></html>
